@@ -1,0 +1,7 @@
+build/
+*.o
+tests/fixture.s2p
+tests/expected.txt
+tests/metrics.csv
+tests/tdr.csv
+tests/plot.svg
