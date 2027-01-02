@@ -1,14 +1,14 @@
 #!/bin/sh
-# Test harness for touchstone-sparameter-analyzer.
-#
-# 1. Generate a synthetic .s2p from an analytic ABCD model (50-ohm line,
-#    shunt 2 pF capacitor 0.30 m from port 1, 50-ohm load).
-# 2. Metrics check: the analyzer's values at the test frequency must
-#    match the generator's analytic values within tolerance. The two
-#    come from independent code paths (ABCD model vs Touchstone parse).
-# 3. TDR check: the impedance minimum (the capacitive dip) must sit at
-#    the capacitor's distance within tolerance.
-# 4. Plot check: an SVG file is produced.
+
+
+
+
+
+
+
+
+
+
 set -e
 cd "$(dirname "$0")/.."
 
@@ -22,8 +22,8 @@ EXP=tests/expected.txt
 "$TSA" tdr "$FIX" --vf 0.66 > tests/tdr.csv
 "$TSA" plot "$FIX" --out tests/plot.svg
 
-# --- metrics check -------------------------------------------------------
-# Read expected values into shell variables.
+
+
 get() { awk -F= -v k="$1" '$1==k {print $2}' "$EXP"; }
 F_TEST=$(get f_test_hz); E_S11=$(get s11_db); E_S21=$(get s21_db)
 E_VSWR=$(get vswr); E_ZRE=$(get zin_re); E_ZIM=$(get zin_im)
@@ -62,7 +62,7 @@ awk -F, -v f="$F_TEST" -v e_s11="$E_S11" -v e_s21="$E_S21" \
     }
 ' tests/metrics.csv
 
-# --- TDR check ------------------------------------------------------------
+
 awk -F, -v d_exp="$E_D" '
     NR == 1 { next }
     $1 >= 0.03 && $1 <= 1.5 {
@@ -78,7 +78,7 @@ awk -F, -v d_exp="$E_D" '
     }
 ' tests/tdr.csv
 
-# --- plot check ------------------------------------------------------------
+
 grep -q "<svg" tests/plot.svg || { echo "FAIL: plot.svg is not an SVG"; exit 1; }
 grep -q "polyline" tests/plot.svg || { echo "FAIL: plot.svg has no data polyline"; exit 1; }
 echo "plot check OK"

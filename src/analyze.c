@@ -1,22 +1,22 @@
-/*
- * analyze.c - metrics table, TDR (time-domain reflectometry) and
- * SVG plotting for parsed S-parameter data.
- *
- * Original code, written from scratch.
- *
- * TDR method (band-limited, frequency-domain data):
- *   1. Apply a Hann window to S11 across the sweep (sidelobe control).
- *   2. Zero-pad to a power of two and take the inverse FFT, giving the
- *      band-limited impulse response h(t).
- *   3. The step response rho(t) is the cumulative sum of h(t); with the
- *      1/N-scaled IFFT used here, that sum is exactly the discrete
- *      integral of h over the time step dt = 1/(M*df).
- *   4. Impedance from the step reflection coefficient:
- *      Z(t) = Z0 * (1 + rho) / (1 - rho).
- *   5. Distance uses the round trip: d = v * t / 2, v = vf * c.
- * Assumes the sweep is uniformly spaced in frequency (checked for the
- * endpoints/step; standard Touchstone sweeps are uniform).
- */
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include "tsa.h"
 
 #include <math.h>
@@ -26,11 +26,11 @@ static double db_of(double complex z)
 {
     double m = cabs(z);
     if (m <= 0.0)
-        return -300.0; /* floor for log(0) */
+        return -300.0;  
     return 20.0 * log10(m);
 }
 
-/* Unwrapped phase of S21, radians, into caller array (size n). */
+ 
 static void unwrap_phase_s21(const sparams_t *sp, double *phase)
 {
     double prev_raw = carg(sp->s21[0]);
@@ -103,7 +103,7 @@ int tsa_tdr_csv(const sparams_t *sp, double velocity_factor, FILE *out)
     if (df <= 0.0)
         return -1;
 
-    /* Zero-pad to at least 4x the sample count, power of two. */
+     
     size_t m = 1;
     while (m < 4 * n)
         m <<= 1;
@@ -111,7 +111,7 @@ int tsa_tdr_csv(const sparams_t *sp, double velocity_factor, FILE *out)
     if (!x)
         return -1;
 
-    /* Hann window across the measured band. */
+     
     for (size_t k = 0; k < n; k++) {
         double w = 0.5 * (1.0 - cos(2.0 * TSA_PI * (double)k / (double)(n - 1)));
         x[k] = w * sp->s11[k];
@@ -123,7 +123,7 @@ int tsa_tdr_csv(const sparams_t *sp, double velocity_factor, FILE *out)
 
     double v = velocity_factor * TSA_C0;
     fprintf(out, "distance_m,impedance_ohm\n");
-    double rho = 0.0; /* step response: cumulative sum of impulse response */
+    double rho = 0.0;  
     for (size_t k = 0; k < m; k++) {
         rho += creal(x[k]);
         double rc = rho;
@@ -140,11 +140,11 @@ int tsa_tdr_csv(const sparams_t *sp, double velocity_factor, FILE *out)
     return 0;
 }
 
-/* ---------------- SVG plot ---------------- */
+ 
 
 typedef struct {
     double xmin, xmax, ymin, ymax;
-    double px, py, pw, ph; /* plot area in pixels */
+    double px, py, pw, ph;  
 } axes_t;
 
 static double ax_x(const axes_t *a, double x, int logx)
@@ -189,7 +189,7 @@ int tsa_plot_svg(const sparams_t *sp, FILE *out)
         return -1;
     int logx = (a.xmax / a.xmin >= 10.0);
 
-    /* Y range from the data, padded. */
+     
     double lo = 0.0, hi = -1e30;
     for (size_t i = 0; i < sp->n; i++) {
         double v1 = db_of(sp->s11[i]);
@@ -221,7 +221,7 @@ int tsa_plot_svg(const sparams_t *sp, FILE *out)
                  "vs frequency</text>\n",
             W / 2.0);
 
-    /* Horizontal gridlines + y labels, every 5 dB. */
+     
     for (double yv = a.ymin; yv <= a.ymax + 1e-9; yv += 5.0) {
         double y = ax_y(&a, yv);
         fprintf(out, "<line x1=\"%.1f\" y1=\"%.1f\" x2=\"%.1f\" y2=\"%.1f\" "
@@ -231,7 +231,7 @@ int tsa_plot_svg(const sparams_t *sp, FILE *out)
                      "font-size=\"11\" text-anchor=\"end\">%.0f</text>\n",
                 a.px - 6.0, y + 4.0, yv);
     }
-    /* Vertical gridlines + x labels. */
+     
     if (logx) {
         double e0 = ceil(log10(a.xmin)), e1 = floor(log10(a.xmax));
         for (double e = e0; e <= e1; e += 1.0) {
@@ -256,7 +256,7 @@ int tsa_plot_svg(const sparams_t *sp, FILE *out)
                     x, a.py + a.ph + 18.0, xv);
         }
     }
-    /* Frame. */
+     
     fprintf(out, "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" "
                  "fill=\"none\" stroke=\"black\"/>\n",
             a.px, a.py, a.pw, a.ph);
@@ -265,7 +265,7 @@ int tsa_plot_svg(const sparams_t *sp, FILE *out)
     if (sp->nports == 2)
         plot_series(sp, &a, logx, sp->s21, "#0040c0", out);
 
-    /* Legend. */
+     
     double lx = a.px + a.pw - 170.0, ly = a.py + 12.0;
     fprintf(out, "<rect x=\"%.1f\" y=\"%.1f\" width=\"160\" height=\"%d\" "
                  "fill=\"white\" stroke=\"#888888\"/>\n",

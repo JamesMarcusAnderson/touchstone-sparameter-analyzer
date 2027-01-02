@@ -1,16 +1,16 @@
-/*
- * touchstone.c - Touchstone (.s1p/.s2p) file parser.
- *
- * Supports the Touchstone 1.x text format:
- *   - option line:  # <unit> S <MA|DB|RI> R <z0>
- *     units HZ/KHZ/MHZ/GHZ (default GHZ), default format MA, default R 50
- *   - comments start with '!' and run to end of line
- *   - data records may wrap across lines arbitrarily; the data section
- *     is therefore tokenised as one continuous stream of numbers.
- *   - 2-port record order is S11 S21 S12 S22 (Touchstone 1.0 order).
- *
- * Original code, written from scratch.
- */
+ 
+
+
+
+
+
+
+
+
+
+
+
+
 #include "tsa.h"
 
 #include <ctype.h>
@@ -20,7 +20,7 @@
 
 static int ci_starts_token(const char *s, const char *word)
 {
-    /* case-insensitive compare of a whitespace-delimited token */
+     
     size_t wl = strlen(word);
     for (size_t i = 0; i < wl; i++) {
         if (s[i] == '\0' ||
@@ -37,7 +37,7 @@ static int fail(char *errbuf, size_t errcap, const char *msg)
     return -1;
 }
 
-/* Read an entire file into a NUL-terminated heap buffer. */
+ 
 static char *read_all(FILE *fp, size_t *out_len)
 {
     size_t cap = 1 << 16, len = 0;
@@ -67,12 +67,12 @@ static char *read_all(FILE *fp, size_t *out_len)
 
 enum data_format { FMT_MA, FMT_DB, FMT_RI };
 
-/* Parse the option line (text after '#', up to end of line). */
+ 
 static int parse_option_line(const char *line, double *unit_mult,
                              enum data_format *fmt, double *z0,
                              char *errbuf, size_t errcap)
 {
-    /* tokenise a copy of the line */
+     
     char tmp[512];
     size_t li = 0;
     while (line[li] && line[li] != '\n' && li < sizeof(tmp) - 1) {
@@ -98,7 +98,7 @@ static int parse_option_line(const char *line, double *unit_mult,
         } else if (ci_starts_token(tok, "RI")) {
             *fmt = FMT_RI;
         } else if (ci_starts_token(tok, "S")) {
-            /* S-parameters: the only kind this tool supports */
+             
         } else if (ci_starts_token(tok, "R")) {
             tok = strtok(NULL, " \t\r");
             if (!tok)
@@ -175,7 +175,7 @@ int ts_parse(const char *path, sparams_t *out, char *errbuf, size_t errcap)
 {
     memset(out, 0, sizeof *out);
 
-    /* Port count comes from the file extension, per the format. */
+     
     const char *dot = strrchr(path, '.');
     if (dot && ci_starts_token(dot, ".s1p"))
         out->nports = 1;
@@ -195,11 +195,11 @@ int ts_parse(const char *path, sparams_t *out, char *errbuf, size_t errcap)
     if (!raw)
         return fail(errbuf, errcap, "out of memory reading file");
 
-    double unit_mult = 1e9; /* Touchstone default: GHz */
+    double unit_mult = 1e9;  
     enum data_format fmt = FMT_MA;
     double z0 = 50.0;
 
-    /* Build a cleaned data buffer: comments removed, option line consumed. */
+     
     char *data = malloc(raw_len + 1);
     if (!data) {
         free(raw);
@@ -209,12 +209,12 @@ int ts_parse(const char *path, sparams_t *out, char *errbuf, size_t errcap)
     int at_line_start = 1;
     for (size_t i = 0; i < raw_len;) {
         char c = raw[i];
-        if (c == '!') { /* comment: skip to end of line */
+        if (c == '!') {  
             while (i < raw_len && raw[i] != '\n')
                 i++;
             continue;
         }
-        if (c == '#' && at_line_start) { /* option line */
+        if (c == '#' && at_line_start) {  
             if (parse_option_line(raw + i + 1, &unit_mult, &fmt, &z0,
                                   errbuf, errcap) != 0) {
                 free(raw);
@@ -236,7 +236,7 @@ int ts_parse(const char *path, sparams_t *out, char *errbuf, size_t errcap)
     free(raw);
     out->z0 = z0;
 
-    /* Tokenise the data buffer as a stream of doubles. */
+     
     const int pairs = out->nports * out->nports;
     size_t cap = 0;
     char *cursor = data;
@@ -244,7 +244,7 @@ int ts_parse(const char *path, sparams_t *out, char *errbuf, size_t errcap)
         char *end = NULL;
         double f = strtod(cursor, &end);
         if (end == cursor)
-            break; /* no more numbers: done */
+            break;  
         cursor = end;
         double complex vals[4];
         int ok = 1;

@@ -1,23 +1,23 @@
-/*
- * gen_fixture.c - test fixture generator for the analyzer test suite.
- *
- * Builds a synthetic two-port network analytically with ABCD matrices:
- *
- *   port 1 --[ 50-ohm line, L1 ]--+--[ 50-ohm line, L2 ]-- 50-ohm load
- *                                 |
- *                                C (shunt capacitor to ground)
- *
- * The shunt capacitor sits L1 metres from port 1 and produces a known
- * capacitive dip in the TDR trace at that distance. S-parameters come
- * from the standard ABCD -> S conversion with a 50-ohm reference.
- * Everything here is computed from first principles (transmission-line
- * ABCD parameters), independently of the analyzer's own math, so the
- * test compares two separate code paths.
- *
- * Usage: gen_fixture <out.s2p> <expected.txt>
- *
- * Original code, written from scratch.
- */
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include <complex.h>
 #include <math.h>
 #include <stdio.h>
@@ -67,9 +67,9 @@ int main(int argc, char **argv)
     const double z0 = 50.0;
     const double vf = 0.66;
     const double vp = vf * C0;
-    const double l1 = 0.30;  /* port 1 to the capacitor, metres */
-    const double l2 = 0.45;  /* capacitor to the load, metres */
-    const double cap = 2.0e-12; /* shunt capacitance, farads */
+    const double l1 = 0.30;   
+    const double l2 = 0.45;   
+    const double cap = 2.0e-12;  
 
     const int n = 601;
     const double f0 = 10.0e6, f1 = 6.0e9;
