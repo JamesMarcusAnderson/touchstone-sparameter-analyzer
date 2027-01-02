@@ -21,3 +21,5 @@ clean:
 		tests/tdr.csv tests/plot.svg
 
 .PHONY: all test clean
+autonomy:
+	sh autonomy/run.sh

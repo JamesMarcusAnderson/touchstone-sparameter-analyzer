@@ -1,0 +1,17 @@
+Makefile
+examples/metrics.csv
+examples/plot.svg
+examples/sample.s2p
+examples/tdr.csv
+tests/expected.txt
+tests/gen_fixture.c
+tests/run_tests.sh
+autonomy/gate.py
+autonomy/derive.py
+autonomy/config.json
+autonomy/protected.txt
+autonomy/protected.sha256
+autonomy/fixtures/bad/src/analyze.c
+autonomy/fixtures/good/AUTONOMY.md
+autonomy/fixtures/protected/tests/run_tests.sh
+autonomy/fixtures/selfedit/autonomy/loop.py
